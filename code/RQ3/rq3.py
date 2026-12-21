@@ -27,6 +27,7 @@ def get_repo_keys():
   with open("results/RQ3/repo_keys.json", "w", encoding="utf-8") as file:
       json.dump(repo_keys, file, indent=4)
 
+
 def get_repo_dpBot_statuses():
   dependabot_GHA_repos = []
   dependabot_repos = []
@@ -96,5 +97,46 @@ def get_repo_dpBot_statuses():
       plt.close()
 
 
+# gets all prs made by dependabot for each repo
+def get_dpBot_prs():
+  # stores frequencies of open, merged, and unmerbed & closed prs for a given repo
+  open_prs = dict()
+  merged_prs = dict()
+  closed_prs = dict()
+
+  print("open | merged | closed")
+
+  with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
+        dependabot_GHA_repos = json.load(file)
+
+  for r in dependabot_GHA_repos:
+    print("===", r, "===")
+    params = { "state": "all", "per_page": 100, "page": 1}
+    
+    open_prs[r] = 0
+    closed_prs[r] = 0
+    merged_prs[r] = 0
+
+    response = requests.get(f"https://api.github.com/repos/{r}/pulls", headers=HEADERS, params=params, timeout=15)
+    if response.status_code == 200:
+      prs = response.json()
+      
+      # check each PR
+      for pr in prs:
+
+        # only checks PRs by dependabot, counts how many open, merged, & closed without merging prs
+        if pr['user']['login'] == "dependabot[bot]":
+          if pr["state"] == "open":
+            open_prs[r] += 1
+          elif pr["state"] == "closed":
+            if pr.get("merged_at") is None:
+              closed_prs[r] += 1
+            else:
+              merged_prs[r] += 1
+          
+      print(open_prs[r], closed_prs[r], merged_prs[r])
+
+
 get_repo_keys()
 get_repo_dpBot_statuses()
+get_dpBot_prs()
