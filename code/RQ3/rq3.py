@@ -141,6 +141,30 @@ def get_dpBot_prs():
         json.dump([open_prs, closed_prs, merged_prs], file, indent=4)
 
 
+# gets the number of days since a repo's last commit for each repo
+def get_days_since_last_commit():
+  repo_last_update = dict()
+
+  with open("results/RQ3/repo_keys.json", "r", encoding="utf-8") as file:
+      repo_keys = json.load(file)
+
+  i = 0
+  for k in repo_keys.keys():
+    if i % 25 == 0:
+      print(f"{i} repos processed")
+    i += 1
+    
+    # get the last commit date for the repo
+    resp = requests.get(f"https://api.github.com/repos/{k}/commits", headers=HEADERS, params = {"per_page": 1})
+    if resp.status_code == 200:
+      repo_last_update[k] = (datetime.now(timezone.utc) - datetime.strptime(resp.json()[0]["commit"]["author"]["date"], "%Y-%m-%dT%H:%M:%S%z")).days
+
+    # save results to a file
+    with open("results/RQ3/repo_dpBot_prs.json", "w", encoding="utf-8") as file:
+      json.dump(repo_last_update, file, indent=4)
+
+
 # get_repo_keys()
 # get_repo_dpBot_statuses()
-get_dpBot_prs()
+# get_dpBot_prs()
+get_days_since_last_commit()
