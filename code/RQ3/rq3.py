@@ -13,6 +13,7 @@ import json
 
 GITHUB_TOKEN = ""
 HEADERS = {"Authorization": f"token {GITHUB_TOKEN}", "Accept": "application/vnd.github.v3+json"}
+CUTOFF_DATE = datetime(2025, 12, 31, 0, 0, 0, tzinfo=timezone.utc)
 
 # Read the csv with the rq1 results, extract each unique repo key & save it to a file
 def get_repo_keys():
@@ -28,11 +29,10 @@ def get_repo_keys():
       json.dump(repo_keys, file, indent=4)
 
 
-def get_repo_dpBot_statuses():
-  dependabot_GHA_repos = []
-  dependabot_repos = []
-  non_dependabot_repos = []
-  has_ignore_tag_repos = []
+def get_candidate_dpBot_repos():
+  # dependabot_GHA_repos = []
+  # dependabot_repos = []
+  candidate_dpBot_repos = dict()
 
   with open("results/RQ3/repo_keys.json", "r", encoding="utf-8") as file:
       repo_keys = json.load(file)
@@ -43,14 +43,13 @@ def get_repo_dpBot_statuses():
       print(f"{i} repos processed")
     i += 1
 
-    has_dp_bot = False
     # fetches the dependabot.yml or dependabot.yaml files if they exist
     for filetype in {"yml", "yaml"}:
       resp = requests.get(f"https://api.github.com/repos/{k}/contents/.github/dependabot.{filetype}", headers=HEADERS)
       
       if resp.status_code == 200:
-        dependabot_repos.append(k)
-        has_dp_bot = True
+        # 1st field of the dict value is filename, 2nd is whether the candidate repo has GHA configured
+        candidate_dpBot_repos[k] = ["dependabot."+filetype, False]
 
         # get the contents of the yml file
         try:
@@ -63,32 +62,77 @@ def get_repo_dpBot_statuses():
         # check to see if dependabot is configured to check for GHA
         for entry in updates:
           if isinstance(entry, dict) and entry.get("package-ecosystem") == "github-actions":
-
-            # checks to see if dependabot is configured to ignore any dependencies
-            if isinstance(entry, dict) and entry.get("ignore"):
-              has_ignore_tag_repos.append(k)
-              # print(bool(entry.get("ignore")))
-              # print(entry)
-            
-            dependabot_GHA_repos.append(k)
+            candidate_dpBot_repos[k] = ["dependabot."+filetype, True]
             break
-        
         break
-      elif filetype == "yaml" and has_dp_bot == False:
-        non_dependabot_repos.append(k)
 
   # save the dicts to files
-  with open("results/RQ3/dpBot_GHA_repo_keys.json", "w", encoding="utf-8") as file:
-        json.dump(dependabot_GHA_repos, file, indent=4)
-  with open("results/RQ3/dpBot_repo_keys.json", "w", encoding="utf-8") as file:
-        json.dump(dependabot_repos, file, indent=4)
-  with open("results/RQ3/no_dpBot_repo_keys.json", "w", encoding="utf-8") as file:
-        json.dump(non_dependabot_repos, file, indent=4)
+  # with open("results/RQ3/dpBot_GHA_repo_keys.json", "w", encoding="utf-8") as file:
+  #       json.dump(dependabot_GHA_repos, file, indent=4)
+  # with open("results/RQ3/dpBot_repo_keys.json", "w", encoding="utf-8") as file:
+  #       json.dump(dependabot_repos, file, indent=4)
+  with open("results/RQ3/candidate_dpBot_repo_keys.json", "w", encoding="utf-8") as file:
+        json.dump(candidate_dpBot_repos, file, indent=4)
 
-  print("Has GHA enabled for dependabot", len(dependabot_GHA_repos))
-  print("Has dependabot configured", len(dependabot_repos))
-  print("Doesn't have dependabot configured", len(non_dependabot_repos))
-  print("Has an ignore list", len(has_ignore_tag_repos))
+  print("Possibly has dependabot enabled", len(candidate_dpBot_repos))
+  # print("Has GHA enabled for dependabot", len(dependabot_GHA_repos))
+  # print("Has dependabot configured", len(dependabot_repos))
+  # print("Doesn't have dependabot configured", len(non_dependabot_repos))
+
+
+def check_dpBot_repo_candidates():
+  with open("results/RQ3/candidate_dpBot_repo_keys.json", "r", encoding="utf-8") as file:
+      candidate_repos = json.load(file)
+
+  dependabot_GHA_repos = []
+  dependabot_repos = []
+  no_dependabot_repos = []
+
+  i = 0
+  # the following code was primarly generated using google's gemeni summary
+  for k in candidate_repos.keys():
+    if i % 25 == 0:
+      print(f"{i} repos processed")
+    i += 1
+
+    url = f"https://api.github.com/repos/{k}/commits"
+    params = {"path": "/.github/"+candidate_repos[k][0], "per_page": 100}
+    commits = []
+    while url:
+        response = requests.get(url, headers=HEADERS, params=params)
+        if response.status_code == 200:
+          commits.extend(response.json())
+          
+          # Follow pagination to reach the oldest commit
+          url = response.links.get("next", {}).get("url")
+          params = {}  # Params are already included in the 'next' URL
+
+    if commits:
+        # The last item in the list is the oldest commit
+        first_commit = commits[-1]
+        creation_date = first_commit["commit"]["author"]["date"]
+
+        # is an eligable candidate if the creaton date of the config file is older than the CUTOFF date
+        # diff = CUTOFF_DATE > datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%S%z")
+        if CUTOFF_DATE > datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%S%z"):
+          if candidate_repos[k][1] == True:
+            dependabot_GHA_repos.append(k)
+          dependabot_repos.append(k)
+
+  # get all the repos that dont have dependabot enabled as of the cutoff date
+  with open("results/RQ3/repo_keys.json", "r", encoding="utf-8") as file:
+      repo_keys = json.load(file)
+  for k in repo_keys:
+     if k not in dependabot_GHA_repos and k not in dependabot_repos:
+        no_dependabot_repos.append(k)
+
+  # save them to files 
+  with open("results/RQ3/dpBot_GHA_repo_keys.json", "w", encoding="utf-8") as file:
+      json.dump(dependabot_GHA_repos, file, indent=4)
+  with open("results/RQ3/dpBot_repo_keys.json", "w", encoding="utf-8") as file:
+      json.dump(dependabot_repos, file, indent=4)
+  with open("results/RQ3/no_dpBot_repo_keys.json", "w", encoding="utf-8") as file:
+        json.dump(no_dependabot_repos, file, indent=4)
 
 
 # gets all prs made by dependabot for each repo
@@ -153,11 +197,15 @@ def get_days_since_last_commit():
       print(f"{i} repos processed")
     i += 1
     
-    # get the last commit date for the repo
+    # get the last commit date for the repo if its not after the cutoff date
     resp = requests.get(f"https://api.github.com/repos/{k}/commits", headers=HEADERS, params = {"per_page": 1})
     if resp.status_code == 200:
-      repo_last_update[k] = (datetime.now(timezone.utc) - datetime.strptime(resp.json()[0]["commit"]["author"]["date"], "%Y-%m-%dT%H:%M:%S%z")).days
-
+      diff = CUTOFF_DATE - datetime.strptime(resp.json()[0]["commit"]["author"]["date"], "%Y-%m-%dT%H:%M:%S%z")
+      if diff > timedelta(0):
+        repo_last_update[k] = diff.days
+      else:
+         print("too recent")
+  
   # save results to a file
   with open("results/RQ3/repo_days_since_last_commit.json", "w", encoding="utf-8") as file:
     json.dump(repo_last_update, file, indent=4)
@@ -166,37 +214,6 @@ def get_days_since_last_commit():
 def make_figs():
   with open("results/RQ3/repo_days_since_last_commit.json", "r", encoding="utf-8") as file:
     repo_last_update = json.load(file)
-
-  # sorted_pairs = sorted(zip(repo_last_update.values(), repo_last_update.keys()))
-  # sorted_values, sorted_labels = zip(*sorted_pairs)
-
-  i = 0
-  bins = dict()
-  for d in repo_last_update.values():
-    bins[d // 90] = bins.get(d // 90, 0) + 1
-    i += 1
-    # labels[d // 182.5] = (d // 182.5) * 0.5
-  print(i)
-
-  # for b in bins.keys():
-  #   print(b, bins[b])
-
-  # makes a bar chart
-  # plt.plot(sorted_labels, sorted_values)
-  plt.bar(bins.keys(), bins.values())
-  # plt.bar(sorted_labels, sorted_values, log = True)
-  plt.xlabel('Number of 3 month periods')
-  plt.ylabel('Number of repos')
-  plt.title('Days since last commit for all outdated repos')
-  plt.grid(axis='y')
-  # plt.xticks(np.arange(0, 701, 50))
-  # plt.tick_params(labelbottom=False)
-  plt.savefig("results/RQ3/repo_days_since_commit.png", dpi=300, bbox_inches="tight")
-  # plt.show()
-  plt.close()
-
-
-
   with open("results/RQ3/no_dpBot_repo_keys.json", "r", encoding="utf-8") as file:
       non_dpBot_repos = json.load(file)
   with open("results/RQ3/dpBot_repo_keys.json", "r", encoding="utf-8") as file:
@@ -204,61 +221,63 @@ def make_figs():
   with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
       dpBot_GHA_repos = json.load(file)
 
-  non_dpBot_repo_ages = dict()
-  for k in non_dpBot_repos:
-     if k not in dpBot_repos:
-      non_dpBot_repo_ages[k] = repo_last_update[k]
-
-  bins = dict()
-  bins.clear()
+  # makes the days since last commit bar chart
   i = 0
-  for d in non_dpBot_repo_ages.values():
-    bins[d // 90] = bins.get(d // 90, 0) + 1
-    i += 1
-  print(i)
+  # bins = dict()
+  # for d in repo_last_update.values():
+  #   bins[d // 90] = bins.get(d // 90, 0) + 1
+  #   i += 1
+  # plt.bar(bins.keys(), bins.values())
+  # plt.xlabel('Number of 3 month periods')
+  # plt.ylabel('Number of repos')
+  # plt.title('Days since last commit for all outdated repos')
+  # plt.grid(axis='y')
+  # plt.savefig("results/RQ3/repo_days_since_commit.png", dpi=300, bbox_inches="tight")
+  # plt.close()
 
-  for b in bins.keys():
-    print(b, bins[b])
+  # # makes the days since last commit bar chart for repos without dpBot
+  # non_dpBot_repo_ages = dict()
+  # for k in non_dpBot_repos:
+  #    if k not in dpBot_repos:
+  #     non_dpBot_repo_ages[k] = repo_last_update[k]
+  # bins = dict()
+  # bins.clear()
+  # i = 0
+  # for d in non_dpBot_repo_ages.values():
+  #   bins[d // 90] = bins.get(d // 90, 0) + 1
+  #   i += 1
+  # plt.bar(bins.keys(), bins.values())
+  # plt.xlabel('Number of 3 month periods')
+  # plt.ylabel('Number of repos')
+  # plt.title('Days since last commit for repos without Dependabot configured')
+  # plt.grid(axis='y')
+  # plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
+  # plt.close()
 
-  # makes a bar chart
-  plt.bar(bins.keys(), bins.values())
-  plt.xlabel('Number of 3 month periods')
-  plt.ylabel('Number of repos')
-  plt.title('Days since last commit for repos without Dependabot configured')
-  plt.grid(axis='y')
-  plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
-  plt.close()
 
-  dpBot_repo_ages = dict()
-  for k in non_dpBot_repos:
-     if k in dpBot_repos:
-      dpBot_repo_ages[k] = repo_last_update[k]
-
-  bins = dict()
-  bins.clear()
-  i = 0
-  for d in dpBot_repo_ages.values():
-    bins[d // 90] = bins.get(d // 90, 0) + 1
-    i += 1
-  print(i)
-
-  # for b in bins.keys():
-  #   print(b, bins[b])
-
-  # makes a bar chart
-  plt.bar(bins.keys(), bins.values())
-  plt.xlabel('Number of 3 month periods')
-  plt.ylabel('Number of repos')
-  plt.title('Days since last commit for repos with Dependabot configured')
-  plt.grid(axis='y')
-  plt.savefig("results/RQ3/repo_days_since_commit_dpBot.png", dpi=300, bbox_inches="tight")
-  plt.close()
+  # # makes the days since last commit bar chart for repos with dpBot
+  # dpBot_repo_ages = dict()
+  # for k in non_dpBot_repos:
+  #    if k in dpBot_repos:
+  #     dpBot_repo_ages[k] = repo_last_update[k]
+  # bins = dict()
+  # bins.clear()
+  # i = 0
+  # for d in dpBot_repo_ages.values():
+  #   bins[d // 90] = bins.get(d // 90, 0) + 1
+  #   i += 1
+  # plt.bar(bins.keys(), bins.values())
+  # plt.xlabel('Number of 3 month periods')
+  # plt.ylabel('Number of repos')
+  # plt.title('Days since last commit for repos with Dependabot configured')
+  # plt.grid(axis='y')
+  # plt.savefig("results/RQ3/repo_days_since_commit_dpBot.png", dpi=300, bbox_inches="tight")
+  # plt.close()
 
 
   # PRs graphs
   with open("results/RQ3/repo_dpBot_prs.json", "r", encoding="utf-8") as file:
       open_prs, closed_prs, merged_prs = json.load(file)
-
 
   pr_merge_rates = dict()
   for k in dpBot_repos:
@@ -292,22 +311,29 @@ def make_figs():
 
 
   # Plot the data & save the figure
-  plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
-    [len(dpBot_GHA_repos), len(dpBot_repos), len(non_dpBot_repos)-len(dpBot_repos)])
-  plt.ylabel('Number of repos')
-  plt.title("Repo dependabot GHA status")
-  plt.grid(axis='y')
-  plt.text(x=0, y=len(dpBot_GHA_repos) + 5, s=f'{len(dpBot_GHA_repos)}', ha='center')
-  plt.text(x=1, y=len(dpBot_repos) + 5, s=f'{len(dpBot_repos)}', ha='center')
-  plt.text(x=2, y=len(non_dpBot_repos)-len(dpBot_repos) + 5, s=f'{len(non_dpBot_repos)-len(dpBot_repos)}', ha='center')
-  plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
-  plt.close()
+  # plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
+  #   [len(dpBot_GHA_repos), len(dpBot_repos), len(non_dpBot_repos)])
+  # plt.ylabel('Number of repos')
+  # plt.title("Repo dependabot GHA status")
+  # plt.grid(axis='y')
+  # plt.text(x=0, y=len(dpBot_GHA_repos) + 5, s=f'{len(dpBot_GHA_repos)}', ha='center')
+  # plt.text(x=1, y=len(dpBot_repos) + 5, s=f'{len(dpBot_repos)}', ha='center')
+  # plt.text(x=2, y=len(non_dpBot_repos) + 5, s=f'{len(non_dpBot_repos)}', ha='center')
+  # plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
+  # plt.close()
 
 
 
 print("start")
+# # get the repo key of each repo with outdated actions from RQ1
 # get_repo_keys()
-# get_repo_dpBot_statuses()
-# get_dpBot_prs()
+# # get all repos that have dependabot config files
+# get_candidate_dpBot_repos()
+# # filter out any repos whose dependabot config files are younger than the cutoff date
+# check_dpBot_repo_candidates()
+# # 
+get_dpBot_prs()
+# # 
 # get_days_since_last_commit()
+# # 
 make_figs()
