@@ -90,15 +90,6 @@ def get_repo_dpBot_statuses():
   print("Doesn't have dependabot configured", len(non_dependabot_repos))
   print("Has an ignore list", len(has_ignore_tag_repos))
 
-  # Plot the data & save the figure
-  plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
-    [len(dependabot_GHA_repos), len(dependabot_repos), len(non_dependabot_repos)-len(dependabot_repos)])
-  plt.ylabel('Number of repos')
-  plt.title("Repo dependabot GHA status")
-  plt.grid(axis='y')
-  plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
-  plt.close()
-
 
 # gets all prs made by dependabot for each repo
 def get_dpBot_prs():
@@ -172,6 +163,146 @@ def get_days_since_last_commit():
     json.dump(repo_last_update, file, indent=4)
 
 
+def make_figs():
+  with open("results/RQ3/repo_days_since_last_commit.json", "r", encoding="utf-8") as file:
+    repo_last_update = json.load(file)
+
+  # sorted_pairs = sorted(zip(repo_last_update.values(), repo_last_update.keys()))
+  # sorted_values, sorted_labels = zip(*sorted_pairs)
+
+  i = 0
+  bins = dict()
+  for d in repo_last_update.values():
+    bins[d // 90] = bins.get(d // 90, 0) + 1
+    i += 1
+    # labels[d // 182.5] = (d // 182.5) * 0.5
+  print(i)
+
+  # for b in bins.keys():
+  #   print(b, bins[b])
+
+  # makes a bar chart
+  # plt.plot(sorted_labels, sorted_values)
+  plt.bar(bins.keys(), bins.values())
+  # plt.bar(sorted_labels, sorted_values, log = True)
+  plt.xlabel('Number of 3 month periods')
+  plt.ylabel('Number of repos')
+  plt.title('Days since last commit for all outdated repos')
+  plt.grid(axis='y')
+  # plt.xticks(np.arange(0, 701, 50))
+  # plt.tick_params(labelbottom=False)
+  plt.savefig("results/RQ3/repo_days_since_commit.png", dpi=300, bbox_inches="tight")
+  # plt.show()
+  plt.close()
+
+
+
+  with open("results/RQ3/no_dpBot_repo_keys.json", "r", encoding="utf-8") as file:
+      non_dpBot_repos = json.load(file)
+  with open("results/RQ3/dpBot_repo_keys.json", "r", encoding="utf-8") as file:
+      dpBot_repos = json.load(file)
+  with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
+      dpBot_GHA_repos = json.load(file)
+
+  non_dpBot_repo_ages = dict()
+  for k in non_dpBot_repos:
+     if k not in dpBot_repos:
+      non_dpBot_repo_ages[k] = repo_last_update[k]
+
+  bins = dict()
+  bins.clear()
+  i = 0
+  for d in non_dpBot_repo_ages.values():
+    bins[d // 90] = bins.get(d // 90, 0) + 1
+    i += 1
+  print(i)
+
+  for b in bins.keys():
+    print(b, bins[b])
+
+  # makes a bar chart
+  plt.bar(bins.keys(), bins.values())
+  plt.xlabel('Number of 3 month periods')
+  plt.ylabel('Number of repos')
+  plt.title('Days since last commit for repos without Dependabot configured')
+  plt.grid(axis='y')
+  plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+  dpBot_repo_ages = dict()
+  for k in non_dpBot_repos:
+     if k in dpBot_repos:
+      dpBot_repo_ages[k] = repo_last_update[k]
+
+  bins = dict()
+  bins.clear()
+  i = 0
+  for d in dpBot_repo_ages.values():
+    bins[d // 90] = bins.get(d // 90, 0) + 1
+    i += 1
+  print(i)
+
+  # for b in bins.keys():
+  #   print(b, bins[b])
+
+  # makes a bar chart
+  plt.bar(bins.keys(), bins.values())
+  plt.xlabel('Number of 3 month periods')
+  plt.ylabel('Number of repos')
+  plt.title('Days since last commit for repos with Dependabot configured')
+  plt.grid(axis='y')
+  plt.savefig("results/RQ3/repo_days_since_commit_dpBot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+
+  # PRs graphs
+  with open("results/RQ3/repo_dpBot_prs.json", "r", encoding="utf-8") as file:
+      open_prs, closed_prs, merged_prs = json.load(file)
+
+
+  pr_merge_rates = dict()
+  for k in dpBot_repos:
+     if k in merged_prs and merged_prs[k] != 0 and closed_prs[k] != 0:
+      pr_merge_rates[k] = merged_prs[k] / (closed_prs[k] + merged_prs[k])
+
+  print("pr merge rate:", sum(pr_merge_rates.values()) / len(pr_merge_rates.values()))
+
+  pr_merge_rates = dict()
+  pr_merge_rates.clear()
+  for k in dpBot_GHA_repos:
+    if k in merged_prs and merged_prs[k] != 0 and closed_prs[k] != 0:
+      pr_merge_rates[k] = merged_prs[k] / (closed_prs[k] + merged_prs[k])
+
+  print("pr merge rate with GHA:", sum(pr_merge_rates.values()) / len(pr_merge_rates.values()))
+
+
+  print("open avg", sum(open_prs.values()) / len(open_prs.values()))
+  print("closed no merge avg", sum(closed_prs.values()) / len(closed_prs.values()))
+  print("merged avg", sum(merged_prs.values()) / len(merged_prs.values()))
+
+  plt.scatter(open_prs.keys(), open_prs.values())
+  plt.xlabel('x')
+  plt.ylabel('y')
+  plt.title('t')
+  plt.grid(axis='y')
+  plt.tick_params(labelbottom=False)
+  plt.savefig("results/RQ3/prs_plot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+
+
+  # Plot the data & save the figure
+  plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
+    [len(dpBot_GHA_repos), len(dpBot_repos), len(non_dpBot_repos)-len(dpBot_repos)])
+  plt.ylabel('Number of repos')
+  plt.title("Repo dependabot GHA status")
+  plt.grid(axis='y')
+  plt.text(x=0, y=len(dpBot_GHA_repos) + 5, s=f'{len(dpBot_GHA_repos)}', ha='center')
+  plt.text(x=1, y=len(dpBot_repos) + 5, s=f'{len(dpBot_repos)}', ha='center')
+  plt.text(x=2, y=len(non_dpBot_repos)-len(dpBot_repos) + 5, s=f'{len(non_dpBot_repos)-len(dpBot_repos)}', ha='center')
+  plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
 
 
 print("start")
@@ -179,3 +310,4 @@ print("start")
 # get_repo_dpBot_statuses()
 # get_dpBot_prs()
 # get_days_since_last_commit()
+make_figs()
