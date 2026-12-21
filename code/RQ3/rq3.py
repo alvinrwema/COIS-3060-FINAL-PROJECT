@@ -39,15 +39,12 @@ def get_repo_dpBot_statuses():
 
   max = 10
   i = 0
-  # min = -1
 
   for k in repo_keys.keys():
-    # if i < min:
-    #   i += 1
-    #   continue
-    if i < max:
-      i += 1
-    else:
+    if i % 25 == 0:
+      print(f"{i} repos processed")
+    i += 1
+    if i >= max:
       break
 
     # fetches the dependabot.yml or dependabot.yaml files if they exist
@@ -58,9 +55,12 @@ def get_repo_dpBot_statuses():
         dependabot_repos.append(k)
 
         # get the contents of the yml file
-        raw_yaml = base64.b64decode(resp.json()["content"]).decode("utf-8")
-        config = yaml.safe_load(raw_yaml) or {}
-        updates = config.get("updates") or []
+        try:
+          raw_yaml = base64.b64decode(resp.json()["content"]).decode("utf-8")
+          config = yaml.safe_load(raw_yaml) or {}
+          updates = config.get("updates") or []
+        except yaml.YAMLError as exc:
+          print("yaml loading error encountered")
         
         # check to see if dependabot is configured to check for GHA
         for entry in updates:
@@ -137,10 +137,10 @@ def get_dpBot_prs():
       print(open_prs[r], closed_prs[r], merged_prs[r])
 
       # save results to a file
-      with open("results/RQ3/repo_keys.json", "w", encoding="utf-8") as file:
+      with open("results/RQ3/repo_dpBot_prs.json", "w", encoding="utf-8") as file:
         json.dump([open_prs, closed_prs, merged_prs], file, indent=4)
 
 
-get_repo_keys()
-get_repo_dpBot_statuses()
+# get_repo_keys()
+# get_repo_dpBot_statuses()
 get_dpBot_prs()
