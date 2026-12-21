@@ -136,6 +136,10 @@ def get_dpBot_prs():
           
       print(open_prs[r], closed_prs[r], merged_prs[r])
 
+      # save results to a file
+      with open("results/RQ3/repo_keys.json", "w", encoding="utf-8") as file:
+        json.dump([open_prs, closed_prs, merged_prs], file, indent=4)
+
 
 get_repo_keys()
 get_repo_dpBot_statuses()
