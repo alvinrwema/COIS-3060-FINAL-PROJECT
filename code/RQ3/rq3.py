@@ -113,7 +113,6 @@ def check_dpBot_repo_candidates():
         creation_date = first_commit["commit"]["author"]["date"]
 
         # is an eligable candidate if the creaton date of the config file is older than the CUTOFF date
-        # diff = CUTOFF_DATE > datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%S%z")
         if CUTOFF_DATE > datetime.strptime(creation_date, "%Y-%m-%dT%H:%M:%S%z"):
           if candidate_repos[k][1] == True:
             dependabot_GHA_repos.append(k)
@@ -142,8 +141,6 @@ def get_dpBot_prs():
   merged_prs = dict()
   closed_prs = dict()
 
-  # print("open | merged | closed")
-
   with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
       dependabot_GHA_repos = json.load(file)
 
@@ -152,10 +149,10 @@ def get_dpBot_prs():
     if i % 25 == 0:
       print(f"{i} repos processed")
     i += 1
-    
-    # print("===", r, "===")
+    if i > 10:
+       break
+
     params = { "state": "all", "per_page": 100, "page": 1}
-    
     open_prs[r] = 0
     closed_prs[r] = 0
     merged_prs[r] = 0
@@ -166,18 +163,22 @@ def get_dpBot_prs():
       
       # check each PR
       for pr in prs:
-
         # only checks PRs by dependabot, counts how many open, merged, & closed without merging prs
         if pr['user']['login'] == "dependabot[bot]":
-          if pr["state"] == "open":
-            open_prs[r] += 1
-          elif pr["state"] == "closed":
-            if pr.get("merged_at") is None:
-              closed_prs[r] += 1
-            else:
-              merged_prs[r] += 1
-          
-      # print(open_prs[r], closed_prs[r], merged_prs[r])
+
+            if pr["state"] == "open":
+              # checks if the PR was made after the cutoff date
+              if CUTOFF_DATE > datetime.strptime(pr["created_at"], "%Y-%m-%dT%H:%M:%S%z"):
+                open_prs[r] += 1
+            elif pr["state"] == "closed":
+              if pr.get("merged_at") is None:
+                # checks if the PR was made after the cutoff date
+                if CUTOFF_DATE > datetime.strptime(pr.get("closed_at"), "%Y-%m-%dT%H:%M:%S%z"):
+                  closed_prs[r] += 1
+              else:
+                # checks if the PR was made after the cutoff date
+                if CUTOFF_DATE > datetime.strptime(pr.get("merged_at"), "%Y-%m-%dT%H:%M:%S%z"):
+                  merged_prs[r] += 1
 
       # save results to a file
       with open("results/RQ3/repo_dpBot_prs.json", "w", encoding="utf-8") as file:
