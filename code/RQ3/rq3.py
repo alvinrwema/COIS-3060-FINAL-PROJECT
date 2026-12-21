@@ -37,15 +37,11 @@ def get_repo_dpBot_statuses():
   with open("results/RQ3/repo_keys.json", "r", encoding="utf-8") as file:
       repo_keys = json.load(file)
 
-  max = 10
   i = 0
-
   for k in repo_keys.keys():
     if i % 25 == 0:
       print(f"{i} repos processed")
     i += 1
-    if i >= max:
-      break
 
     # fetches the dependabot.yml or dependabot.yaml files if they exist
     for filetype in {"yml", "yaml"}:
@@ -109,7 +105,12 @@ def get_dpBot_prs():
   with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
         dependabot_GHA_repos = json.load(file)
 
+  i = 0
   for r in dependabot_GHA_repos:
+    if i % 25 == 0:
+      print(f"{i} repos processed")
+    i += 1
+    
     print("===", r, "===")
     params = { "state": "all", "per_page": 100, "page": 1}
     
