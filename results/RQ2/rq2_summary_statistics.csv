@@ -1,0 +1,37 @@
+category,metric,count,denominator,percentage
+Scope,Repositories sampled,50,,
+Repository scan,complete,49,50.0,98.0
+Repository scan,partial,1,50.0,2.0
+Screening,Collected PRs,6254,,
+Screening,Inspected PRs,451,6254.0,7.211
+Screening,Uninspected PRs,5803,6254.0,92.79
+Screening,Matched PRs,105,451.0,23.28
+Scope,Repositories with matches,11,50.0,22.0
+Matches,Matched records,339,,
+Head CI,no_evidence,68,105.0,64.76
+Head CI,failure_signal,24,105.0,22.86
+Head CI,success_signal,7,105.0,6.667
+Head CI,mixed_or_incomplete,6,105.0,5.714
+PR classification,inconclusive,105,105.0,100.0
+Workflow runs,skipped,34,65.0,52.31
+Workflow runs,success,18,65.0,27.69
+Workflow runs,failure,13,65.0,20.0
+Match types,partial_upgrade,142,339.0,41.89
+Match types,exact_major,132,339.0,38.94
+Match types,beyond_rq1_latest,65,339.0,19.17
+Top actions,actions/checkout,182,339.0,53.69
+Top actions,actions/setup-python,55,339.0,16.22
+Top actions,actions/upload-artifact,15,339.0,4.425
+Top actions,actions/download-artifact,12,339.0,3.54
+Top actions,actions/setup-node,10,339.0,2.95
+Top actions,dawidd6/action-download-artifact,10,339.0,2.95
+Top actions,codecov/codecov-action,8,339.0,2.36
+Top actions,astral-sh/setup-uv,6,339.0,1.77
+Top actions,docker/build-push-action,6,339.0,1.77
+Top actions,peter-evans/create-pull-request,5,339.0,1.475
+Baseline,Passed,14,14.0,100.0
+Baseline,Failed,0,14.0,0.0
+Baseline,Canceled,0,14.0,0.0
+Codex update,Passed,10,14.0,71.43
+Codex update,Failed,1,14.0,7.143
+Codex update,Canceled,3,14.0,21.43

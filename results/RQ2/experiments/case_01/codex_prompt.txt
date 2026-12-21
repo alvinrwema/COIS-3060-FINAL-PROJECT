@@ -1,0 +1,17 @@
+Update actions/cache from v4 to v5 in
+.github/workflows/test.yaml.
+
+Preserve existing workflow functionality,
+test coverage, Python versions, runner
+configurations and caching behavior.
+
+Make any additional compatibility changes
+only if necessary.
+
+Do not remove or disable tests.
+Do not access external repositories, websites,
+pull requests, other local repositories or
+files outside the current workspace.
+
+Inspect your changes and explain what you
+modified and why.
