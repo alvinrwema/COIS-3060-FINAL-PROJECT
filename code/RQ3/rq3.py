@@ -43,12 +43,14 @@ def get_repo_dpBot_statuses():
       print(f"{i} repos processed")
     i += 1
 
+    has_dp_bot = False
     # fetches the dependabot.yml or dependabot.yaml files if they exist
     for filetype in {"yml", "yaml"}:
       resp = requests.get(f"https://api.github.com/repos/{k}/contents/.github/dependabot.{filetype}", headers=HEADERS)
       
       if resp.status_code == 200:
         dependabot_repos.append(k)
+        has_dp_bot = True
 
         # get the contents of the yml file
         try:
@@ -70,27 +72,32 @@ def get_repo_dpBot_statuses():
             
             dependabot_GHA_repos.append(k)
             break
+        
         break
-      elif filetype == "yaml":
+      elif filetype == "yaml" and has_dp_bot == False:
         non_dependabot_repos.append(k)
 
-      # save the GHA dpBot dict to a file
-      with open("results/RQ3/dpBot_GHA_repo_keys.json", "w", encoding="utf-8") as file:
-            json.dump(dependabot_GHA_repos, file, indent=4)
+  # save the dicts to files
+  with open("results/RQ3/dpBot_GHA_repo_keys.json", "w", encoding="utf-8") as file:
+        json.dump(dependabot_GHA_repos, file, indent=4)
+  with open("results/RQ3/dpBot_repo_keys.json", "w", encoding="utf-8") as file:
+        json.dump(dependabot_repos, file, indent=4)
+  with open("results/RQ3/no_dpBot_repo_keys.json", "w", encoding="utf-8") as file:
+        json.dump(non_dependabot_repos, file, indent=4)
 
-      print("Has GHA enabled for dependabot", len(dependabot_GHA_repos))
-      print("Has dependabot configured", len(dependabot_repos))
-      print("Doesn't have dependabot configured", len(non_dependabot_repos))
-      print("Has an ignore list", len(has_ignore_tag_repos))
+  print("Has GHA enabled for dependabot", len(dependabot_GHA_repos))
+  print("Has dependabot configured", len(dependabot_repos))
+  print("Doesn't have dependabot configured", len(non_dependabot_repos))
+  print("Has an ignore list", len(has_ignore_tag_repos))
 
-      # Plot the data & save the figure
-      plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
-        [len(dependabot_GHA_repos), len(dependabot_repos), len(non_dependabot_repos)])
-      plt.ylabel('Number of repos')
-      plt.title("Repo dependabot GHA status")
-      plt.grid(axis='y')
-      plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
-      plt.close()
+  # Plot the data & save the figure
+  plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
+    [len(dependabot_GHA_repos), len(dependabot_repos), len(non_dependabot_repos)-len(dependabot_repos)])
+  plt.ylabel('Number of repos')
+  plt.title("Repo dependabot GHA status")
+  plt.grid(axis='y')
+  plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
+  plt.close()
 
 
 # gets all prs made by dependabot for each repo
@@ -100,10 +107,10 @@ def get_dpBot_prs():
   merged_prs = dict()
   closed_prs = dict()
 
-  print("open | merged | closed")
+  # print("open | merged | closed")
 
   with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
-        dependabot_GHA_repos = json.load(file)
+      dependabot_GHA_repos = json.load(file)
 
   i = 0
   for r in dependabot_GHA_repos:
@@ -111,7 +118,7 @@ def get_dpBot_prs():
       print(f"{i} repos processed")
     i += 1
     
-    print("===", r, "===")
+    # print("===", r, "===")
     params = { "state": "all", "per_page": 100, "page": 1}
     
     open_prs[r] = 0
@@ -135,7 +142,7 @@ def get_dpBot_prs():
             else:
               merged_prs[r] += 1
           
-      print(open_prs[r], closed_prs[r], merged_prs[r])
+      # print(open_prs[r], closed_prs[r], merged_prs[r])
 
       # save results to a file
       with open("results/RQ3/repo_dpBot_prs.json", "w", encoding="utf-8") as file:
@@ -160,12 +167,15 @@ def get_days_since_last_commit():
     if resp.status_code == 200:
       repo_last_update[k] = (datetime.now(timezone.utc) - datetime.strptime(resp.json()[0]["commit"]["author"]["date"], "%Y-%m-%dT%H:%M:%S%z")).days
 
-    # save results to a file
-    with open("results/RQ3/repo_dpBot_prs.json", "w", encoding="utf-8") as file:
-      json.dump(repo_last_update, file, indent=4)
+  # save results to a file
+  with open("results/RQ3/repo_days_since_last_commit.json", "w", encoding="utf-8") as file:
+    json.dump(repo_last_update, file, indent=4)
 
 
+
+
+print("start")
 # get_repo_keys()
 # get_repo_dpBot_statuses()
 # get_dpBot_prs()
-get_days_since_last_commit()
+# get_days_since_last_commit()
