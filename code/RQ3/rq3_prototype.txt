@@ -1,0 +1,2 @@
+Here's the link to the google collab page I used to prototype rq3 for if the edit history of that page is needed.
+https://colab.research.google.com/drive/1-5h4wYyYjHlNKT2B3eRKBAvXc79ZaaVB?usp=sharing
