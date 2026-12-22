@@ -212,13 +212,10 @@ def get_days_since_last_commit():
     i += 1
     
     # get the last commit date for the repo if its not after the cutoff date
-    resp = requests.get(f"https://api.github.com/repos/{k}/commits", headers=HEADERS, params = {"per_page": 1})
+    resp = requests.get(f"https://api.github.com/repos/{k}/commits", headers=HEADERS, params = {"until": CUTOFF_DATE, "per_page": 1})
     if resp.status_code == 200:
       diff = CUTOFF_DATE - datetime.strptime(resp.json()[0]["commit"]["author"]["date"], "%Y-%m-%dT%H:%M:%S%z")
-      if diff > timedelta(0):
-        repo_last_update[k] = diff.days
-      else:
-         print("too recent")
+      repo_last_update[k] = diff.days
   
   # save results to a file
   with open("results/RQ3/repo_days_since_last_commit.json", "w", encoding="utf-8") as file:
@@ -237,56 +234,54 @@ def make_figs():
 
   # makes the days since last commit bar chart
   i = 0
-  # bins = dict()
-  # for d in repo_last_update.values():
-  #   bins[d // 90] = bins.get(d // 90, 0) + 1
-  #   i += 1
-  # plt.bar(bins.keys(), bins.values())
-  # plt.xlabel('Number of 3 month periods')
-  # plt.ylabel('Number of repos')
-  # plt.title('Days since last commit for all outdated repos')
-  # plt.grid(axis='y')
-  # plt.savefig("results/RQ3/repo_days_since_commit.png", dpi=300, bbox_inches="tight")
-  # plt.close()
+  bins = dict()
+  for d in repo_last_update.values():
+    bins[d // 90] = bins.get(d // 90, 0) + 1
+    i += 1
+  plt.bar(bins.keys(), bins.values())
+  plt.xlabel('Number of 3 month periods')
+  plt.ylabel('Number of repos')
+  plt.title('Days since last commit for all outdated repos')
+  plt.grid(axis='y')
+  plt.savefig("results/RQ3/repo_days_since_commit.png", dpi=300, bbox_inches="tight")
+  plt.close()
 
-  # # makes the days since last commit bar chart for repos without dpBot
-  # non_dpBot_repo_ages = dict()
-  # for k in non_dpBot_repos:
-  #    if k not in dpBot_repos:
-  #     non_dpBot_repo_ages[k] = repo_last_update[k]
-  # bins = dict()
-  # bins.clear()
-  # i = 0
-  # for d in non_dpBot_repo_ages.values():
-  #   bins[d // 90] = bins.get(d // 90, 0) + 1
-  #   i += 1
-  # plt.bar(bins.keys(), bins.values())
-  # plt.xlabel('Number of 3 month periods')
-  # plt.ylabel('Number of repos')
-  # plt.title('Days since last commit for repos without Dependabot configured')
-  # plt.grid(axis='y')
-  # plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
-  # plt.close()
+  # makes the days since last commit bar chart for repos without dpBot
+  non_dpBot_repo_ages = dict()
+  for k in non_dpBot_repos:
+     if k not in dpBot_repos:
+      non_dpBot_repo_ages[k] = repo_last_update[k]
+  bins = dict()
+  bins.clear()
+  i = 0
+  for d in non_dpBot_repo_ages.values():
+    bins[d // 90] = bins.get(d // 90, 0) + 1
+    i += 1
+  plt.bar(bins.keys(), bins.values())
+  plt.xlabel('Number of 3 month periods')
+  plt.ylabel('Number of repos')
+  plt.title('Days since last commit for repos without Dependabot configured')
+  plt.grid(axis='y')
+  plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
+  plt.close()
 
 
-  # # makes the days since last commit bar chart for repos with dpBot
-  # dpBot_repo_ages = dict()
-  # for k in non_dpBot_repos:
-  #    if k in dpBot_repos:
-  #     dpBot_repo_ages[k] = repo_last_update[k]
-  # bins = dict()
-  # bins.clear()
-  # i = 0
-  # for d in dpBot_repo_ages.values():
-  #   bins[d // 90] = bins.get(d // 90, 0) + 1
-  #   i += 1
-  # plt.bar(bins.keys(), bins.values())
-  # plt.xlabel('Number of 3 month periods')
-  # plt.ylabel('Number of repos')
-  # plt.title('Days since last commit for repos with Dependabot configured')
-  # plt.grid(axis='y')
-  # plt.savefig("results/RQ3/repo_days_since_commit_dpBot.png", dpi=300, bbox_inches="tight")
-  # plt.close()
+  # makes the days since last commit bar chart for repos with dpBot
+  dpBot_repo_ages = dict()
+  for k in dpBot_repos:
+      dpBot_repo_ages[k] = repo_last_update[k]
+  bins.clear()
+  i = 0
+  for d in dpBot_repo_ages.values():
+    bins[d // 90] = bins.get(d // 90, 0) + 1
+    i += 1
+  plt.bar(bins.keys(), bins.values())
+  plt.xlabel('Number of 3 month periods')
+  plt.ylabel('Number of repos')
+  plt.title('Days since last commit for repos with Dependabot configured')
+  plt.grid(axis='y')
+  plt.savefig("results/RQ3/repo_days_since_commit_dpBot.png", dpi=300, bbox_inches="tight")
+  plt.close()
 
 
   # PRs graphs
@@ -322,18 +317,17 @@ def make_figs():
   plt.close()
 
 
-
   # Plot the data & save the figure
-  # plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
-  #   [len(dpBot_GHA_repos), len(dpBot_repos), len(non_dpBot_repos)])
-  # plt.ylabel('Number of repos')
-  # plt.title("Repo dependabot GHA status")
-  # plt.grid(axis='y')
-  # plt.text(x=0, y=len(dpBot_GHA_repos) + 5, s=f'{len(dpBot_GHA_repos)}', ha='center')
-  # plt.text(x=1, y=len(dpBot_repos) + 5, s=f'{len(dpBot_repos)}', ha='center')
-  # plt.text(x=2, y=len(non_dpBot_repos) + 5, s=f'{len(non_dpBot_repos)}', ha='center')
-  # plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
-  # plt.close()
+  plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
+    [len(dpBot_GHA_repos), len(dpBot_repos), len(non_dpBot_repos)])
+  plt.ylabel('Number of repos')
+  plt.title("Repo dependabot GHA status")
+  plt.grid(axis='y')
+  plt.text(x=0, y=len(dpBot_GHA_repos) + 5, s=f'{len(dpBot_GHA_repos)}', ha='center')
+  plt.text(x=1, y=len(dpBot_repos) + 5, s=f'{len(dpBot_repos)}', ha='center')
+  plt.text(x=2, y=len(non_dpBot_repos) + 5, s=f'{len(non_dpBot_repos)}', ha='center')
+  plt.savefig("results/RQ3/repo_dp_statuses.png", dpi=300, bbox_inches="tight")
+  plt.close()
 
 
 
@@ -344,9 +338,9 @@ print("start")
 # get_candidate_dpBot_repos()
 # # filter out any repos whose dependabot config files are younger than the cutoff date
 # check_dpBot_repo_candidates()
-# # 
-get_dpBot_prs()
-# # 
+# # get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
+# get_dpBot_prs()
+# # get the number of days since the latest commite before the cutoff date
 # get_days_since_last_commit()
-# # 
+# # makes all the figures used by the resulsts & some stats pertaining to PRs are printed
 make_figs()
