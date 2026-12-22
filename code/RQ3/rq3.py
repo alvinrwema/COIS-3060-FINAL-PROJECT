@@ -222,7 +222,7 @@ def get_days_since_last_commit():
     json.dump(repo_last_update, file, indent=4)
 
 
-def make_figs():
+def make_figures_and_results():
   with open("results/RQ3/repo_days_since_last_commit.json", "r", encoding="utf-8") as file:
       repo_last_update = json.load(file)
   with open("results/RQ3/no_dpBot_repo_keys.json", "r", encoding="utf-8") as file:
@@ -231,6 +231,8 @@ def make_figs():
       dpBot_repos = json.load(file)
   with open("results/RQ3/dpBot_GHA_repo_keys.json", "r", encoding="utf-8") as file:
       dpBot_GHA_repos = json.load(file)
+  with open("results/RQ3/repo_dpBot_prs.json", "r", encoding="utf-8") as file:
+        open_prs, closed_prs, merged_prs = json.load(file)
 
   # makes the days since last commit bar chart
   i = 0
@@ -265,7 +267,6 @@ def make_figs():
   plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
   plt.close()
 
-
   # makes the days since last commit bar chart for repos with dpBot
   dpBot_repo_ages = dict()
   for k in dpBot_repos:
@@ -284,37 +285,17 @@ def make_figs():
   plt.close()
 
 
-  # PRs graphs
-  with open("results/RQ3/repo_dpBot_prs.json", "r", encoding="utf-8") as file:
-      open_prs, closed_prs, merged_prs = json.load(file)
-
+  # print average PR merge rate
   pr_merge_rates = dict()
   for k in dpBot_repos:
      if k in merged_prs and merged_prs[k] != 0 and closed_prs[k] != 0:
       pr_merge_rates[k] = merged_prs[k] / (closed_prs[k] + merged_prs[k])
-
   print("pr merge rate:", sum(pr_merge_rates.values()) / len(pr_merge_rates.values()))
 
-  pr_merge_rates.clear()
-  for k in dpBot_GHA_repos:
-    if k in merged_prs and merged_prs[k] != 0 and closed_prs[k] != 0:
-      pr_merge_rates[k] = merged_prs[k] / (closed_prs[k] + merged_prs[k])
-
-  print("pr merge rate with GHA:", sum(pr_merge_rates.values()) / len(pr_merge_rates.values()))
-
-
+  # print PR averages
   print("open avg", sum(open_prs.values()) / len(open_prs.values()))
   print("closed no merge avg", sum(closed_prs.values()) / len(closed_prs.values()))
   print("merged avg", sum(merged_prs.values()) / len(merged_prs.values()))
-
-  plt.scatter(open_prs.keys(), open_prs.values())
-  plt.xlabel('x')
-  plt.ylabel('y')
-  plt.title('t')
-  plt.grid(axis='y')
-  plt.tick_params(labelbottom=False)
-  plt.savefig("results/RQ3/prs_plot.png", dpi=300, bbox_inches="tight")
-  plt.close()
 
 
   # Plot the data & save the figure
@@ -330,17 +311,16 @@ def make_figs():
   plt.close()
 
 
-
-print("start")
-# # get the repo key of each repo with outdated actions from RQ1
-# get_repo_keys()
-# # get all repos that have dependabot config files
-# get_candidate_dpBot_repos()
-# # filter out any repos whose dependabot config files are younger than the cutoff date
-# check_dpBot_repo_candidates()
-# # get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
-# get_dpBot_prs()
-# # get the number of days since the latest commite before the cutoff date
-# get_days_since_last_commit()
-# # makes all the figures used by the resulsts & some stats pertaining to PRs are printed
-make_figs()
+print("Start of program")
+# get the repo key of each repo with outdated actions from RQ1
+get_repo_keys()
+# get all repos that have dependabot config files
+get_candidate_dpBot_repos()
+# filter out any repos whose dependabot config files are younger than the cutoff date
+check_dpBot_repo_candidates()
+# get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
+get_dpBot_prs()
+# get the number of days since the latest commite before the cutoff date
+get_days_since_last_commit()
+# makes all the figures used by the resulsts & some stats pertaining to PRs are printed
+make_figures_and_results()
