@@ -1,0 +1,606 @@
+{
+    "05bit/peewee-async": [
+        "dependabot.yml",
+        false
+    ],
+    "0xricksanchez/like-dbg": [
+        "dependabot.yml",
+        true
+    ],
+    "5yutan5/pyqtdarktheme": [
+        "dependabot.yml",
+        true
+    ],
+    "8go/matrix-commander": [
+        "dependabot.yml",
+        true
+    ],
+    "a-r-r-o-w/finetrainers": [
+        "dependabot.yml",
+        true
+    ],
+    "abetlen/llama-cpp-python": [
+        "dependabot.yml",
+        true
+    ],
+    "abey79/vpype": [
+        "dependabot.yml",
+        false
+    ],
+    "abey79/vsketch": [
+        "dependabot.yml",
+        false
+    ],
+    "adamrehn/ue4-docker": [
+        "dependabot.yml",
+        true
+    ],
+    "adap/flower": [
+        "dependabot.yml",
+        true
+    ],
+    "adferrand/dnsrobocert": [
+        "dependabot.yml",
+        true
+    ],
+    "adityang/kan-gpt": [
+        "dependabot.yml",
+        true
+    ],
+    "agittins/bermuda": [
+        "dependabot.yml",
+        true
+    ],
+    "agronholm/apscheduler": [
+        "dependabot.yml",
+        true
+    ],
+    "aio-libs/aiodns": [
+        "dependabot.yml",
+        true
+    ],
+    "aio-libs/aiojobs": [
+        "dependabot.yml",
+        true
+    ],
+    "aio-libs/aiomonitor": [
+        "dependabot.yml",
+        true
+    ],
+    "aio-libs/janus": [
+        "dependabot.yml",
+        true
+    ],
+    "airspeed-velocity/asv": [
+        "dependabot.yml",
+        true
+    ],
+    "aisk/pick": [
+        "dependabot.yml",
+        false
+    ],
+    "akanz1/klib": [
+        "dependabot.yml",
+        true
+    ],
+    "akfamily/aktools": [
+        "dependabot.yml",
+        true
+    ],
+    "akkudoktor-eos/eos": [
+        "dependabot.yml",
+        true
+    ],
+    "aldjemy/aldjemy": [
+        "dependabot.yml",
+        true
+    ],
+    "alexta69/metube": [
+        "dependabot.yml",
+        true
+    ],
+    "allenai/olmo": [
+        "dependabot.yml",
+        true
+    ],
+    "allenai/tango": [
+        "dependabot.yml",
+        true
+    ],
+    "alltheplaces/alltheplaces": [
+        "dependabot.yml",
+        false
+    ],
+    "allure-framework/allure-python": [
+        "dependabot.yml",
+        false
+    ],
+    "alpacahq/alpaca-py": [
+        "dependabot.yml",
+        true
+    ],
+    "animenosekai/translate": [
+        "dependabot.yml",
+        false
+    ],
+    "anishathalye/dotbot": [
+        "dependabot.yaml",
+        true
+    ],
+    "apache/iceberg-python": [
+        "dependabot.yml",
+        true
+    ],
+    "appdaemon/appdaemon": [
+        "dependabot.yml",
+        true
+    ],
+    "apragacz/django-rest-registration": [
+        "dependabot.yml",
+        false
+    ],
+    "ardupilot/ardupilot_wiki": [
+        "dependabot.yml",
+        true
+    ],
+    "arnaudmiribel/streamlit-extras": [
+        "dependabot.yml",
+        true
+    ],
+    "asreview/asreview": [
+        "dependabot.yml",
+        true
+    ],
+    "athackst/vscode_ros2_workspace": [
+        "dependabot.yml",
+        true
+    ],
+    "auth0/auth0-python": [
+        "dependabot.yml",
+        true
+    ],
+    "automl/auto-sklearn": [
+        "dependabot.yml",
+        true
+    ],
+    "aws-samples/aws-cdk-examples": [
+        "dependabot.yml",
+        true
+    ],
+    "aws-samples/aws-security-reference-architecture-examples": [
+        "dependabot.yml",
+        true
+    ],
+    "aws/aws-parallelcluster": [
+        "dependabot.yml",
+        false
+    ],
+    "awslabs/aws-deployment-framework": [
+        "dependabot.yml",
+        true
+    ],
+    "azure-samples/azure-search-openai-demo": [
+        "dependabot.yaml",
+        true
+    ],
+    "azure-samples/chat-with-your-data-solution-accelerator": [
+        "dependabot.yml",
+        true
+    ],
+    "azure/azure-devops-cli-extension": [
+        "dependabot.yml",
+        true
+    ],
+    "azure/azure-network-security": [
+        "dependabot.yml",
+        true
+    ],
+    "azuread/microsoft-authentication-library-for-python": [
+        "dependabot.yml",
+        true
+    ],
+    "bachmann1234/diff_cover": [
+        "dependabot.yml",
+        true
+    ],
+    "backblaze/b2_command_line_tool": [
+        "dependabot.yml",
+        false
+    ],
+    "baguasys/bagua": [
+        "dependabot.yml",
+        false
+    ],
+    "baoliay2008/lccn_predictor": [
+        "dependabot.yml",
+        true
+    ],
+    "bitsandbytes-foundation/bitsandbytes": [
+        "dependabot.yml",
+        true
+    ],
+    "blacklanternsecurity/badsecrets": [
+        "dependabot.yml",
+        false
+    ],
+    "blakeblackshear/frigate-hass-integration": [
+        "dependabot.yml",
+        true
+    ],
+    "bottlesdevs/bottles": [
+        "dependabot.yml",
+        true
+    ],
+    "breathe-doc/breathe": [
+        "dependabot.yml",
+        true
+    ],
+    "brechtm/rinohtype": [
+        "dependabot.yml",
+        false
+    ],
+    "burnash/gspread": [
+        "dependabot.yaml",
+        true
+    ],
+    "canonical/microk8s": [
+        "dependabot.yml",
+        true
+    ],
+    "carlmontanari/scrapli": [
+        "dependabot.yml",
+        true
+    ],
+    "carltongibson/django-template-partials": [
+        "dependabot.yml",
+        true
+    ],
+    "caronc/apprise-api": [
+        "dependabot.yml",
+        true
+    ],
+    "ceccopierangiolieugenio/pytermtk": [
+        "dependabot.yml",
+        false
+    ],
+    "cgtinker/blendarmocap": [
+        "dependabot.yml",
+        true
+    ],
+    "claytonjn/hass-circadian_lighting": [
+        "dependabot.yml",
+        true
+    ],
+    "cloud-custodian/cloud-custodian": [
+        "dependabot.yml",
+        true
+    ],
+    "cms-dev/cms": [
+        "dependabot.yml",
+        false
+    ],
+    "cobrateam/django-htmlmin": [
+        "dependabot.yml",
+        true
+    ],
+    "codalab/codalab-competitions": [
+        "dependabot.yml",
+        false
+    ],
+    "cogeotiff/rio-tiler": [
+        "dependabot.yml",
+        true
+    ],
+    "conda/conda-pack": [
+        "dependabot.yml",
+        true
+    ],
+    "controlplaneio/simulator": [
+        "dependabot.yml",
+        true
+    ],
+    "crazyguitar/pysheeet": [
+        "dependabot.yml",
+        false
+    ],
+    "criteo/autofaiss": [
+        "dependabot.yml",
+        false
+    ],
+    "crytic/slither": [
+        "dependabot.yml",
+        true
+    ],
+    "custom-components/remote_homeassistant": [
+        "dependabot.yml",
+        true
+    ],
+    "cython/cython": [
+        "dependabot.yml",
+        true
+    ],
+    "danirus/django-comments-xtd": [
+        "dependabot.yml",
+        false
+    ],
+    "data61/python-paillier": [
+        "dependabot.yml",
+        true
+    ],
+    "datawhores/of-scraper": [
+        "dependabot.yml",
+        true
+    ],
+    "davhau/mach-nix": [
+        "dependabot.yml",
+        true
+    ],
+    "davidlatwe/montydb": [
+        "dependabot.yml",
+        true
+    ],
+    "davidteather/tiktok-api": [
+        "dependabot.yml",
+        false
+    ],
+    "davidtvs/pytorch-lr-finder": [
+        "dependabot.yml",
+        true
+    ],
+    "dbrattli/expression": [
+        "dependabot.yml",
+        true
+    ],
+    "dbrattli/oslash": [
+        "dependabot.yml",
+        true
+    ],
+    "deeptools/deeptools": [
+        "dependabot.yml",
+        true
+    ],
+    "denyhosts/denyhosts": [
+        "dependabot.yml",
+        false
+    ],
+    "derek73/python-nameparser": [
+        "dependabot.yml",
+        true
+    ],
+    "dfm/corner.py": [
+        "dependabot.yml",
+        true
+    ],
+    "dimagi/commcare-hq": [
+        "dependabot.yml",
+        true
+    ],
+    "django-commons/django-debug-toolbar": [
+        "dependabot.yml",
+        true
+    ],
+    "django-crispy-forms/django-crispy-forms": [
+        "dependabot.yml",
+        true
+    ],
+    "django-getpaid/django-plans": [
+        "dependabot.yml",
+        true
+    ],
+    "django-oscar/django-oscar": [
+        "dependabot.yml",
+        true
+    ],
+    "djangopackages/djangopackages": [
+        "dependabot.yml",
+        false
+    ],
+    "dlenski/vpn-slice": [
+        "dependabot.yml",
+        true
+    ],
+    "docker/docker-py": [
+        "dependabot.yml",
+        true
+    ],
+    "doist/bitmapist": [
+        "dependabot.yml",
+        true
+    ],
+    "dolezsa/thermal_comfort": [
+        "dependabot.yml",
+        true
+    ],
+    "doubleml/doubleml-for-py": [
+        "dependabot.yml",
+        true
+    ],
+    "dropbox/dropbox-sdk-python": [
+        "dependabot.yml",
+        true
+    ],
+    "drprojects/superpoint_transformer": [
+        "dependabot.yml",
+        false
+    ],
+    "dry-python/classes": [
+        "dependabot.yml",
+        true
+    ],
+    "econchick/interrogate": [
+        "dependabot.yml",
+        true
+    ],
+    "eigenmiao/rickrack": [
+        "dependabot.yml",
+        true
+    ],
+    "eldavoo/wa-crypt-tools": [
+        "dependabot.yml",
+        true
+    ],
+    "elebumm/redditvideomakerbot": [
+        "dependabot.yml",
+        false
+    ],
+    "emukit/emukit": [
+        "dependabot.yml",
+        true
+    ],
+    "enricomi/publish-unit-test-result-action": [
+        "dependabot.yml",
+        true
+    ],
+    "eriklindernoren/pytorch-yolov3": [
+        "dependabot.yml",
+        false
+    ],
+    "ex0dus-0x/fuzzable": [
+        "dependabot.yml",
+        true
+    ],
+    "executablebooks/markdown-it-py": [
+        "dependabot.yml",
+        true
+    ],
+    "executablebooks/myst-parser": [
+        "dependabot.yml",
+        true
+    ],
+    "f4pga/prjxray": [
+        "dependabot.yml",
+        true
+    ],
+    "fabiocaccamo/django-extra-settings": [
+        "dependabot.yml",
+        true
+    ],
+    "fabiocaccamo/django-maintenance-mode": [
+        "dependabot.yml",
+        true
+    ],
+    "fabiocaccamo/django-treenode": [
+        "dependabot.yml",
+        true
+    ],
+    "facebookresearch/hydra": [
+        "dependabot.yml",
+        true
+    ],
+    "facelessuser/pymdown-extensions": [
+        "dependabot.yml",
+        false
+    ],
+    "fair-chem/fairchem": [
+        "dependabot.yml",
+        true
+    ],
+    "farama-foundation/gymnasium-robotics": [
+        "dependabot.yml",
+        true
+    ],
+    "farama-foundation/miniworld": [
+        "dependabot.yml",
+        true
+    ],
+    "farrokhi/dnsdiag": [
+        "dependabot.yml",
+        true
+    ],
+    "fastapi-mvc/fastapi-mvc": [
+        "dependabot.yml",
+        true
+    ],
+    "fastapi/fastapi": [
+        "dependabot.yml",
+        true
+    ],
+    "fastavro/fastavro": [
+        "dependabot.yml",
+        true
+    ],
+    "fatiando/pooch": [
+        "dependabot.yml",
+        true
+    ],
+    "fatiando/verde": [
+        "dependabot.yml",
+        true
+    ],
+    "feincms/feincms": [
+        "dependabot.yml",
+        true
+    ],
+    "fief-dev/fief": [
+        "dependabot.yml",
+        true
+    ],
+    "foxglove/mcap": [
+        "dependabot.yml",
+        true
+    ],
+    "fqrabbit/sstap-rule": [
+        "dependabot.yml",
+        true
+    ],
+    "frappe/frappe": [
+        "dependabot.yml",
+        true
+    ],
+    "fraunhoferportugal/tsfel": [
+        "dependabot.yml",
+        true
+    ],
+    "freelawproject/courtlistener": [
+        "dependabot.yml",
+        true
+    ],
+    "frictionlessdata/frictionless-py": [
+        "dependabot.yml",
+        true
+    ],
+    "fw27623/qqwry": [
+        "dependabot.yml",
+        true
+    ],
+    "gcovr/gcovr": [
+        "dependabot.yml",
+        true
+    ],
+    "gefyrahq/gefyra": [
+        "dependabot.yml",
+        true
+    ],
+    "geoalchemy/geoalchemy2": [
+        "dependabot.yml",
+        true
+    ],
+    "getludic/ludic": [
+        "dependabot.yml",
+        true
+    ],
+    "gevent/gevent": [
+        "dependabot.yml",
+        true
+    ],
+    "gijzelaerr/python-snap7": [
+        "dependabot.yml",
+        true
+    ],
+    "glue-viz/glue": [
+        "dependabot.yml",
+        true
+    ],
+    "gns3/gns3-server": [
+        "dependabot.yml",
+        false
+    ],
+    "goldmann/docker-squash": [
+        "dependabot.yml",
+        true
+    ],
+    "google/clusterfuzz": [
+        "dependabot.yml",
+        true
+    ]
+}
