@@ -367,14 +367,14 @@ def make_figures_and_results():
 
 print("Start of program")
 # get the repo key of each repo with outdated actions from RQ1
-# get_repo_keys()
-# # get all repos that have dependabot config files
-# get_candidate_dpBot_repos()
-# # filter out any repos whose dependabot config files are younger than the cutoff date
-# check_dpBot_repo_candidates()
-# # get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
-# get_dpBot_prs()
-# # get the number of days since the latest commite before the cutoff date
-# get_days_since_last_commit()
+get_repo_keys()
+# get all repos that have dependabot config files
+get_candidate_dpBot_repos()
+# filter out any repos whose dependabot config files are younger than the cutoff date
+check_dpBot_repo_candidates()
+# get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
+get_dpBot_prs()
+# get the number of days since the latest commite before the cutoff date
+get_days_since_last_commit()
 # makes all the figures used by the resulsts & some stats pertaining to PRs are printed
 make_figures_and_results()
