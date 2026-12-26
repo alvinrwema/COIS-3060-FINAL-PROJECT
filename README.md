@@ -98,7 +98,7 @@ The experimental setup, results and figures are included in `results/RQ2/`.
 
 For RQ3, we use the outdated repositories identified in RQ1 to check whether they have Dependabot configured, whether Dependabot pull requests are merged and how actively the repositories are maintained.
 
-also make sure to configure your GitHub token locally in the RQ3 script before running the analysis.
+Also make sure to configure your GitHub token locally at the top of the RQ3 script before running the analysis.
 
 To run the analysis just do this :
 
