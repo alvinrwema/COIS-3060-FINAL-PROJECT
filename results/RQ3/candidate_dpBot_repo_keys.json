@@ -25,11 +25,11 @@
     ],
     "abey79/vpype": [
         "dependabot.yml",
-        false
+        true
     ],
     "abey79/vsketch": [
         "dependabot.yml",
-        false
+        true
     ],
     "adamrehn/ue4-docker": [
         "dependabot.yml",
