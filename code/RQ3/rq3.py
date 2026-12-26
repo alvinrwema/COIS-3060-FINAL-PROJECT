@@ -13,7 +13,7 @@ import json
 
 GITHUB_TOKEN = ""
 HEADERS = {"Authorization": f"token {GITHUB_TOKEN}", "Accept": "application/vnd.github.v3+json"}
-CUTOFF_DATE = datetime(2025, 12, 31, 0, 0, 0, tzinfo=timezone.utc)
+CUTOFF_DATE = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
 
 # Read the csv with the rq1 results, extract each unique repo key & save it to a file
 def get_repo_keys():
@@ -245,6 +245,7 @@ def make_figures_and_results():
   plt.ylabel('Number of repos')
   plt.title('Days since last commit for all outdated repos')
   plt.grid(axis='y')
+  plt.text(x=0, y=bins[0] + 5, s=f'{bins[0]}', ha='center')
   plt.savefig("results/RQ3/repo_days_since_commit.png", dpi=300, bbox_inches="tight")
   plt.close()
 
@@ -264,6 +265,7 @@ def make_figures_and_results():
   plt.ylabel('Number of repos')
   plt.title('Days since last commit for repos without Dependabot configured')
   plt.grid(axis='y')
+  plt.text(x=0, y=bins[0] + 3, s=f'{bins[0]}', ha='center')
   plt.savefig("results/RQ3/repo_days_since_commit_no_dpBot.png", dpi=300, bbox_inches="tight")
   plt.close()
 
@@ -281,6 +283,7 @@ def make_figures_and_results():
   plt.ylabel('Number of repos')
   plt.title('Days since last commit for repos with Dependabot configured')
   plt.grid(axis='y')
+  plt.text(x=0, y=bins[0] + 1, s=f'{bins[0]}', ha='center')
   plt.savefig("results/RQ3/repo_days_since_commit_dpBot.png", dpi=300, bbox_inches="tight")
   plt.close()
 
