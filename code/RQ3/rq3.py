@@ -288,20 +288,71 @@ def make_figures_and_results():
   plt.close()
 
 
-  # print average PR merge rate
+  # get PR merge rates & PR sums
   pr_merge_rates = dict()
+  pr_sums = dict()
   for k in dpBot_repos:
-     if k in merged_prs and merged_prs[k] != 0 and closed_prs[k] != 0:
-      pr_merge_rates[k] = merged_prs[k] / (closed_prs[k] + merged_prs[k])
-  print("pr merge rate:", sum(pr_merge_rates.values()) / len(pr_merge_rates.values()))
+    if k in merged_prs and (merged_prs[k] != 0 or closed_prs[k] != 0):
+      pr_merge_rates[k] = merged_prs[k] / (closed_prs.get(k, 0) + merged_prs.get(k, 0))
+      pr_sums[k] = open_prs.get(k, 0) + closed_prs.get(k, 0) + merged_prs.get(k, 0)
 
-  # print PR averages
-  print("open avg", sum(open_prs.values()) / len(open_prs.values()))
-  print("closed no merge avg", sum(closed_prs.values()) / len(closed_prs.values()))
-  print("merged avg", sum(merged_prs.values()) / len(merged_prs.values()))
+  # merge rates boxplot
+  boxplot = plt.boxplot(pr_merge_rates.values(), showmeans=True, meanline=True)
+  med = boxplot['medians'][0].get_ydata()[0]
+  mean = boxplot['means'][0].get_ydata()[0]
+  plt.text(1.1, med, f'Median: {med:.2f}', va='center')
+  plt.text(1.1, mean, f'Mean: {mean:.2f}', va='center')
+  plt.title("PR merged to closed ratio for repos with closed Dependabot PRs")
+  plt.ylabel("Merged to closed ratio")
+  plt.savefig("results/RQ3/pr_marge_rates_boxplot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+  # PR sums boxplot
+  boxplot = plt.boxplot(pr_sums.values(), showmeans=True, meanline=True)
+  med = boxplot['medians'][0].get_ydata()[0]
+  mean = boxplot['means'][0].get_ydata()[0]
+  plt.text(1.1, med, f'Median: {med:.2f}', va='center')
+  plt.text(1.1, mean, f'Mean: {mean:.2f}', va='center')
+  plt.title("PR sums for repos with closed Dependabot PRs")
+  plt.ylabel("Number of PRs")
+  plt.savefig("results/RQ3/pr_sums_boxplot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+  # open PRs boxplot
+  boxplot = plt.boxplot(open_prs.values(), showmeans=True, meanline=True)
+  med = boxplot['medians'][0].get_ydata()[0]
+  mean = boxplot['means'][0].get_ydata()[0]
+  plt.text(1.1, med, f'Median: {med:.2f}', va='center')
+  plt.text(1.1, mean, f'Mean: {mean:.2f}', va='center')
+  plt.title("Open PRs boxplot")
+  plt.ylabel("Number of PRs")
+  plt.savefig("results/RQ3/pr_open_boxplot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+  # closed PRs boxplot
+  boxplot = plt.boxplot(closed_prs.values(), showmeans=True, meanline=True)
+  med = boxplot['medians'][0].get_ydata()[0]
+  mean = boxplot['means'][0].get_ydata()[0]
+  plt.text(1.1, med, f'Median: {med:.2f}', va='center')
+  plt.text(1.1, mean, f'Mean: {mean:.2f}', va='center')
+  plt.title("Closed & unmerged PRs boxplot")
+  plt.ylabel("Number of PRs")
+  plt.savefig("results/RQ3/pr_closed_boxplot.png", dpi=300, bbox_inches="tight")
+  plt.close()
+
+  # merged PRs boxplot
+  boxplot = plt.boxplot(merged_prs.values(), showmeans=True, meanline=True)
+  med = boxplot['medians'][0].get_ydata()[0]
+  mean = boxplot['means'][0].get_ydata()[0]
+  plt.text(1.1, med, f'Median: {med:.2f}', va='center')
+  plt.text(1.1, mean, f'Mean: {mean:.2f}', va='center')
+  plt.title("Merged PRs boxplot")
+  plt.ylabel("Number of PRs")
+  plt.savefig("results/RQ3/pr_merged_boxplot.png", dpi=300, bbox_inches="tight")
+  plt.close()
 
 
-  # Plot the data & save the figure
+  # DpBot config statuses figure
   plt.bar(["GHA enabled DpBot", "Has Dependabot", "No Dependabot"],
     [len(dpBot_GHA_repos), len(dpBot_repos), len(non_dpBot_repos)])
   plt.ylabel('Number of repos')
@@ -316,14 +367,14 @@ def make_figures_and_results():
 
 print("Start of program")
 # get the repo key of each repo with outdated actions from RQ1
-get_repo_keys()
-# get all repos that have dependabot config files
-get_candidate_dpBot_repos()
-# filter out any repos whose dependabot config files are younger than the cutoff date
-check_dpBot_repo_candidates()
-# get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
-get_dpBot_prs()
-# get the number of days since the latest commite before the cutoff date
-get_days_since_last_commit()
+# get_repo_keys()
+# # get all repos that have dependabot config files
+# get_candidate_dpBot_repos()
+# # filter out any repos whose dependabot config files are younger than the cutoff date
+# check_dpBot_repo_candidates()
+# # get all dependency update prs made by dependabot & categorize them based on whether they're open or closed & merged or not
+# get_dpBot_prs()
+# # get the number of days since the latest commite before the cutoff date
+# get_days_since_last_commit()
 # makes all the figures used by the resulsts & some stats pertaining to PRs are printed
 make_figures_and_results()
